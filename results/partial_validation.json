@@ -1,0 +1,131 @@
+{
+ "_discarded": {
+  "podman-15720-partial": {
+   "valid": true,
+   "note": "",
+   "omitted": "pkg/api/handlers/compat/system.go",
+   "sha": "ba6f0d0b5ce122c4ab67446f76440a911cbb8d4e",
+   "readme": "Defects4REST/bug_replication/podman/podman#15720/README.md",
+   "runs": [
+    {
+     "cmd": "curl -s -X POST http://127.0.0.1:8082/v1.41/libpod/volumes/create -H \"Content-Type: application/json\" -d '{\"Name\": \"d4rest_bugvol\"}'",
+     "response": ""
+    },
+    {
+     "cmd": "curl -s \"http://127.0.0.1:8082/v1.41/system/df?verbose=true\" | jq '.Volumes[] | select(.Name==\"d4rest_bugvol\")'",
+     "response": "\n[stderr] jq: Unknown option -i\nUse jq --help for help with command-line options,\nor see the jq manpage, or online docs  at https://jqlang.org\n"
+    }
+   ],
+   "date": "2026-12-02",
+   "why": "README port 8082 vs deployment 8083: no response reached the service"
+  },
+  "podman-17524-partial": {
+   "valid": true,
+   "note": "",
+   "omitted": "pkg/api/handlers/compat/containers_top.go",
+   "sha": "63b43862e9f6004588fd1a12676c3d62352541a7",
+   "readme": "Defects4REST/bug_replication/podman/podman#17524/README.md",
+   "runs": [
+    {
+     "cmd": "curl -s -X POST -H \"Content-Type: application/json\" -d '{\"Image\":\"alpine\",\"Cmd\":[\"sleep\",\"infinity\"]}' \"http://127.0.0.1:8082/v1.40/containers/create?name=d4rest_toptest\"",
+     "response": ""
+    },
+    {
+     "cmd": "curl -v -s -X POST \"http://127.0.0.1:8082/v1.40/containers/d4rest_toptest/start\"",
+     "response": "\n[stderr] *   Trying 127.0.0.1:8082...\n* connect to 127.0.0.1 port 8082 from 127.0.0.1 port 49528 failed: Connection refused\n* Failed to connect to 127.0.0.1 port 8082 after 0 ms: Could not connect to server\n* closing connection #0\n"
+    },
+    {
+     "cmd": "curl -v -s \"http://127.0.0.1:8082/v1.40/containers/d4rest_toptest/top\"",
+     "response": "\n[stderr] *   Trying 127.0.0.1:8082...\n* connect to 127.0.0.1 port 8082 from 127.0.0.1 port 49544 failed: Connection refused\n* Failed to connect to 127.0.0.1 port 8082 after 0 ms: Could not connect to server\n* closing connection #0\n"
+    }
+   ],
+   "date": "2026-12-02",
+   "why": "README port 8082 vs deployment 8083: no response reached the service"
+  },
+  "podman-17869-partial": {
+   "valid": true,
+   "note": "",
+   "omitted": "pkg/api/handlers/compat/containers_stats.go",
+   "sha": "b4dc60ba6600bc8f64660d61b8ce8971a21be0be",
+   "readme": "Defects4REST/bug_replication/podman/podman#17869/README.md",
+   "runs": [
+    {
+     "cmd": "curl -v -X POST   \"http://127.0.0.1:8082/containers/create?name=d4rest_testctr\"   -H \"Content-Typ",
+     "response": "\n[stderr] bash: -c: line 1: unexpected EOF while looking for matching `\"'\n"
+    },
+    {
+     "cmd": "curl -v -X POST \"http://127.0.0.1:8082/containers/d4rest_testctr/start\"",
+     "response": "\n[stderr] *   Trying 127.0.0.1:8082...\n* connect to 127.0.0.1 port 8082 from 127.0.0.1 port 34784 failed: Connection refused\n* Failed to connect to 127.0.0.1 port 8082 after 0 ms: Could not connect to server\n* closing connection #0\n"
+    },
+    {
+     "cmd": "curl -v \"http://127.0.0.1:8082/containers/d4rest_testctr/stats?stream=false\" | jq",
+     "response": "\n[stderr]   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n\n  0      0   0      0   0      0      0      0                              0*   Trying 127.0.0.1:8082...\n* connect to 127.0.0.1 port 8082 from 127.0.0.1 port 34796 failed: Connection refused\n* Failed to connect to 127.0.0.1 port 8082 after 0 ms: Could not connect to server\n\n* closing connection #0\ncurl: (7) Failed to connect to 127.0.0.1 port 8082 after 0 ms: Could not connect to server\njq: Unknown option -i\nUse jq --help for help with command-line options,\nor see the jq manpage, or online docs  at https://jqlang.org\n"
+    }
+   ],
+   "date": "2026-12-02",
+   "why": "README port 8082 vs deployment 8083: no response reached the service"
+  }
+ },
+ "podman-15720-partial": {
+  "valid": true,
+  "note": "",
+  "omitted": "pkg/api/handlers/compat/system.go",
+  "sha": "ba6f0d0b5ce122c4ab67446f76440a911cbb8d4e",
+  "readme": "Defects4REST/bug_replication/podman/podman#15720/README.md",
+  "runs": [
+   {
+    "cmd": "curl -i --max-time 60 -s -X POST http://127.0.0.1:8083/v1.41/libpod/volumes/create -H \"Content-Type: application/json\" -d '{\"Name\": \"d4rest_bugvol\"}'",
+    "response": "HTTP/1.1 201 Created\nApi-Version: 1.41\nContent-Type: application/json\nLibpod-Api-Version: 4.3.0-dev\nServer: Libpod/4.3.0-dev (linux)\nX-Reference-Id: 0x15ea57e44008\nDate: Wed, 02 Dec 2026 18:20:15 GMT\nContent-Length: 256\n\n{\"Name\":\"d4rest_bugvol\",\"Driver\":\"local\",\"Mountpoint\":\"/var/lib/containers/storage/volumes/d4rest_bugvol/_data\",\"CreatedAt\":\"2026-12-02T10:20:15.623479555-08:00\",\"Labels\":{},\"Scope\":\"local\",\"Options\":{},\"MountCount\":0,\"NeedsCopyUp\":true,\"NeedsChown\":true}\n"
+   },
+   {
+    "cmd": "curl -i --max-time 60 -s \"http://127.0.0.1:8083/v1.41/system/df?verbose=true\"",
+    "response": "HTTP/1.1 200 OK\nApi-Version: 1.41\nContent-Type: application/json\nLibpod-Api-Version: 4.3.0-dev\nServer: Libpod/4.3.0-dev (linux)\nX-Reference-Id: 0x15ea57e44378\nDate: Wed, 02 Dec 2026 18:20:15 GMT\nContent-Length: 221\n\n{\"LayersSize\":0,\"Images\":[],\"Containers\":[],\"Volumes\":[{\"Driver\":\"\",\"Labels\":{},\"Mountpoint\":\"\",\"Name\":\"d4rest_bugvol\",\"Options\":null,\"Scope\":\"local\",\"UsageData\":{\"RefCount\":1,\"Size\":0}}],\"BuildCache\":[],\"BuilderSize\":0}\n"
+   }
+  ],
+  "date": "2026-12-02"
+ },
+ "podman-17524-partial": {
+  "valid": true,
+  "note": "alpine pulled manually (deploy resets storage); compat /v1.40/containers/<id>/top returns Titles and Processes as single strings, not split fields (bug of the omitted compat/containers_top.go). Answer recorded from the manual run after the script was interrupted.",
+  "omitted": "pkg/api/handlers/compat/containers_top.go",
+  "sha": "63b43862e9f6004588fd1a12676c3d62352541a7",
+  "readme": "Defects4REST/bug_replication/podman/podman#17524/README.md",
+  "runs": [
+   {
+    "cmd": "curl -s -X POST \"http://127.0.0.1:8083/v1.40/images/create?fromImage=alpine&tag=latest\" > /dev/null && curl -i -s -X POST -H \"Content-Type: application/json\" -d '{\"Image\":\"alpine\",\"Cmd\":[\"sleep\",\"infinity\"]}' \"http://127.0.0.1:8083/v1.40/containers/create?name=d4rest_toptest\"",
+    "response": "HTTP/1.1 201 Created\n{\"Id\":\"870593b49c5c08fc764b98d733cbde1f60d1a4ee1e9ad2aa73a5471312459075\",\"Warnings\":[]}"
+   },
+   {
+    "cmd": "curl -i -s -X POST \"http://127.0.0.1:8083/v1.40/containers/d4rest_toptest/start\"",
+    "response": "HTTP/1.1 204 No Content"
+   },
+   {
+    "cmd": "curl -i -s \"http://127.0.0.1:8083/v1.40/containers/d4rest_toptest/top\"",
+    "response": "HTTP/1.1 200 OK\n{\"Processes\":[[\"1 root      0:00 sleep infinity\"]],\"Titles\":[\"PID   USER     TIME  COMMAND\"]}"
+   }
+  ],
+  "date": "2026-12-02"
+ },
+ "podman-17869-partial": {
+  "valid": false,
+  "note": "stats returns lowercase \"id\" (fixed behaviour); applied types.go alone fixes it, omitted containers_stats.go has no visible effect",
+  "omitted": "pkg/api/handlers/compat/containers_stats.go",
+  "sha": "b4dc60ba6600bc8f64660d61b8ce8971a21be0be",
+  "readme": "Defects4REST/bug_replication/podman/podman#17869/README.md",
+  "runs": [
+   {
+    "cmd": "curl -s -X POST \"http://127.0.0.1:8083/v1.40/images/create?fromImage=alpine&tag=latest\" > /dev/null && curl -i --max-time 60 -s -X POST \"http://127.0.0.1:8083/containers/create?name=d4rest_testctr\" -H \"Content-Type: application/json\" -d '{\"Image\":\"docker.io/library/alpine:latest\",\"Cmd\":[\"sleep\",\"infinity\"]}'",
+    "response": "HTTP/1.1 201 Created\nApi-Version: 1.41\nContent-Type: application/json\nLibpod-Api-Version: 4.5.0-dev\nServer: Libpod/4.5.0-dev (linux)\nX-Reference-Id: 0x3f3f781824a8\nDate: Wed, 02 Dec 2026 18:27:36 GMT\nContent-Length: 88\n\n{\"Id\":\"c269c541f6b5913498d8096acd9593bef4a9d14794b9f07b7220178881fb4c6d\",\"Warnings\":[]}\n"
+   },
+   {
+    "cmd": "curl -i --max-time 60 -v -X POST \"http://127.0.0.1:8083/containers/d4rest_testctr/start\"",
+    "response": "HTTP/1.1 204 No Content\nApi-Version: 1.41\nLibpod-Api-Version: 4.5.0-dev\nServer: Libpod/4.5.0-dev (linux)\nX-Reference-Id: 0x3f3f78102008\nDate: Wed, 02 Dec 2026 18:27:36 GMT\n\n\n[stderr]   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n\n  0      0   0      0   0      0      0      0                              0*   Trying 127.0.0.1:8083...\n* Established connection to 127.0.0.1 (127.0.0.1 port 8083) from 127.0.0.1 port 43370 \n* using HTTP/1.x\n> POST /containers/d4rest_testctr/start HTTP/1.1\n> Host: 127.0.0.1:8083\n> User-Agent: curl/8.18.0\n> Accept: */*\n> \n* Request completely sent off\n< HTTP/1.1 204 No Content\n< Api-Version: 1.41\n< Libpod-Api-Version: 4.5.0-dev\n< Server: Libpod/4.5.0-dev (linux)\n< X-Reference-Id: 0x3f3f78102008\n< Date: Wed, 02 Dec 2026 18:27:36 GMT\n< \n\n  0      0   0      0   0      0      0      0                              0\n  0      0   0      0   0      0      0      0                              0\n  0      0   0      0   0      0      0      0                              0\n* Connection #0 to host 127.0.0.1:8083 left intact\n"
+   },
+   {
+    "cmd": "curl -i --max-time 60 -v \"http://127.0.0.1:8083/containers/d4rest_testctr/stats?stream=false\"",
+    "response": "HTTP/1.1 200 OK\nApi-Version: 1.41\nLibpod-Api-Version: 4.5.0-dev\nServer: Libpod/4.5.0-dev (linux)\nX-Reference-Id: 0x3f3f781022f8\nDate: Wed, 02 Dec 2026 18:27:36 GMT\nTransfer-Encoding: chunked\n\n{\"read\":\"2026-12-02T10:27:36.922523325-08:00\",\"preread\":\"0001-01-01T00:00:00Z\",\"pids_stats\":{\"current\":1},\"blkio_stats\":{\"io_service_bytes_recursive\":[],\"io_serviced_recursive\":null,\"io_queue_recursive\":null,\"io_service_time_recursive\":null,\"io_wait_time_recursive\":null,\"io_merged_recursive\":null,\"io_time_recursive\":null,\"sectors_recursive\":null},\"num_procs\":0,\"storage_stats\":{},\"cpu_stats\":{\"cpu_usage\":{\"total_usage\":8361000,\"usage_in_kernelmode\":8361,\"usage_in_usermode\":8352639},\"system_cpu_usage\":58228303654000,\"cpu\":0,\"throttling_data\":{\"periods\":0,\"throttled_periods\":0,\"throttled_time\":0}},\"precpu_stats\":{\"cpu_usage\":{\"total_usage\":0,\"usage_in_kernelmode\":0,\"usage_in_usermode\":0},\"cpu\":0,\"throttling_data\":{\"periods\":0,\"throttled_periods\":0,\"throttled_time\":0}},\"memory_stats\":{\"limit\":8232022016},\"name\":\"d4rest_testctr\",\"id\":\"c269c541f6b5913498d8096acd9593bef4a9d14794b9f07b7220178881fb4c6d\",\"networks\":{\"network\":{\"rx_bytes\":340,\"rx_packets\":0,\"rx_errors\":0,\"rx_dropped\":0,\"tx_bytes\":132,\"tx_packets\":0,\"tx_errors\":0,\"tx_dropped\":0}}}\n\n[stderr]   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n\n  0      0   0      0   0      0      0      0                              0*   Trying 127.0.0.1:8083...\n* Established connection to 127.0.0.1 (127.0.0.1 port 8083) from 127.0.0.1 port 43376 \n* using HTTP/1.x\n> GET /containers/d4rest_testctr/stats?stream=false HTTP/1.1\n> Host: 127.0.0.1:8083\n> User-Agent: curl/8.18.0\n> Accept: */*\n> \n* Request completely sent off\n< HTTP/1.1 200 OK\n< Api-Version: 1.41\n< Libpod-Api-Version: 4.5.0-dev\n< Server: Libpod/4.5.0-dev (linux)\n< X-Reference-Id: 0x3f3f781022f8\n< Date: Wed, 02 Dec 2026 18:27:36 GMT\n< Transfer-Encoding: chunked\n< \n{ [1064 bytes data]\n\n100   1052   0   1052   0      0 152.4k      0                              0\n100   1052   0   1052   0      0 151.6k      0                              0\n100   1052   0   1052   0      0 150.9k      0                              0\n* Connection #0 to host 127.0.0.1:8083 left intact\n"
+   }
+  ],
+  "date": "2026-12-02"
+ }
+}

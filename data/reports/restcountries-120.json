@@ -1,0 +1,6 @@
+{
+ "title": "Chad borders array missing Sudan",
+ "body": "Hi there,\r\n\r\nhttps://restcountries.eu/rest/v2/alpha/tcd\r\n\r\nThe borders for Chad (TCD) is missing Sudan (SDN) - could this be added please?",
+ "url": "https://github.com/apilayer/restcountries/issues/120",
+ "number": 120
+}

@@ -1,0 +1,6 @@
+{
+ "title": "Using PUT object with bucket of invalid name leads to unremovable bucket",
+ "body": "```\nroot@Hepatitis:~# s3cmd put ab s3://aa/a\nupload: 'ab' -> 's3://aa/a'  [1 of 1]\n 0 of 0     0% in    0s     0.00 B/s  done\nWARNING: Upload failed: /a (500 (InternalError): We encountered an internal error, please try again.)\nWARNING: Waiting 3 sec...\nupload: 'ab' -> 's3://aa/a'  [1 of 1]\n 0 of 0     0% in    0s     0.00 B/s  done\nWARNING: Upload failed: /a (500 (InternalError): We encountered an internal error, please try again.)\nWARNING: Waiting 6 sec...\n^CSee ya!\nroot@Hepatitis:~# s3cmd put ab s3://aa\n```\n\nThe created aa bucket can then not be removed even via ``weed shell`` due to the invalid bucket name of ``aa``",
+ "url": "https://github.com/seaweedfs/seaweedfs/issues/6497",
+ "number": 6497
+}

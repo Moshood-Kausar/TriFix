@@ -1,0 +1,6 @@
+{
+ "title": "Regression: Suggestion.source is documented as a string, currently returns list of strings",
+ "body": "### Steps to reproduce the problem\n\n1. On `mastodon.social`, call [`/api/v2/suggestions`](https://docs.joinmastodon.org/methods/suggestions/#v2)\r\n2. Attempt to decode output as documented, as an array of [`Suggestion`](https://docs.joinmastodon.org/entities/Suggestion/) objects\r\n3. Decoding fails because object has changed from documented format\r\n\n\n### Expected behaviour\n\n`Suggestion.source` should be a string\n\n### Actual behaviour\n\n`Suggestion.source` is an array of strings\n\n### Detailed description\n\nI'm not sure when this changed, but it's not documented, or backwards compatible with existing clients. My suggestion for the fix would be to keep `source` as a string, populate it with the first or most important of the possible source strings, deprecate `source`, and return the full list of sources as a new `sources` property on `Suggestion`.\n\n### Mastodon instance\n\nmastodon.social\n\n### Mastodon version\n\nv4.3.0-nightly.2024-02-02\n\n### Technical details\n\n_No response_",
+ "url": "https://github.com/mastodon/mastodon/issues/29071",
+ "number": 29071
+}

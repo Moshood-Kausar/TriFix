@@ -1,0 +1,6 @@
+{
+ "title": "Passing a bad lookup type modifier in api request triggers 500 error",
+ "body": "##### ISSUE TYPE\r\n - Bug Report\r\n\r\n##### SUMMARY\r\nSend a request like `/api/v2/jobs/?id__iexact=1`\r\n\r\n<img width=\"1680\" alt=\"Screen Shot 2021-02-03 at 12 28 26 PM\" src=\"https://user-images.githubusercontent.com/9889020/106785392-56b84880-661b-11eb-9288-fa50845636f7.png\">\r\n\r\n`iexact` isn't supported on the `id` field.  What I'm hoping for is a nice 4xx error that says that modifier is not supported.\r\n\r\nThe impetuous for this issue came from https://github.com/ansible/awx/issues/7834.  The advanced search in the UI allows the user to select from a static list of modifiers in the `Advanced` section.  I left that issue open as a UI enhancement to attempt to trim that list down to only modifiers that will work with a particular field.",
+ "url": "https://github.com/ansible/awx/issues/9222",
+ "number": 9222
+}

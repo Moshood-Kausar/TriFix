@@ -1,0 +1,6 @@
+{
+ "title": "Start and end date of contract lines not available in API anymore",
+ "body": "### Bug\n\nIn version 17 the contract start and end dates of contract lines are not exposed in the API anymore but are [cleaned before](https://github.com/Dolibarr/dolibarr/blob/b1e62d729754b94d8a50a83f1903ef3197a061e7/htdocs/contrat/class/api_contracts.class.php#L664).\n\n### Environment Version\n\n17.0.1\n\n### Environment OS\n\n_No response_\n\n### Environment Web server\n\n_No response_\n\n### Environment PHP\n\n_No response_\n\n### Environment Database\n\n_No response_\n\n### Environment URL(s)\n\n/api/index.php/contracts/93\n\n### Expected and actual behavior\n\nUntil version 16, start and end dates of individual contract lines were included in the API response in the fields `date_start`, `date_start_real`, `date_end` and `date_end_real`. This was apparently changed in d597eb8 when the legacy field names were permanently removed. I would expect that the dates continue to be sent in the API as they are not particularly sensitive.\n\n### Steps to reproduce the behavior\n\n_No response_\n\n### Attached files\n\n_No response_",
+ "url": "https://github.com/Dolibarr/dolibarr/issues/24661",
+ "number": 24661
+}

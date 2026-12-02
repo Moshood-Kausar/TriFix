@@ -1,0 +1,6 @@
+{
+ "title": "API > supplierorders > post  lines not working",
+ "body": "### Bug\n\n@mdeweerd :\nin commit 035ede5 the function post() in api_supplier_order.class.php has been modified at the beginning\n`// Check mandatory fields`\n`$request_data = $this->_validate($request_data);`\nwhere we previously we had\n`$result = $this->_validate($request_data);`\n\nthis breaks the function to import lines order for me \n\n### Dolibarr Version\n\ndevelop\n\n### Environment PHP\n\n_No response_\n\n### Environment Database\n\n_No response_\n\n### Steps to reproduce the behavior and expected behavior\n\n_No response_\n\n### Attached files\n\n_No response_",
+ "url": "https://github.com/Dolibarr/dolibarr/issues/33689",
+ "number": 33689
+}

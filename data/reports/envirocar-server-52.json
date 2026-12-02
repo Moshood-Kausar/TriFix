@@ -1,0 +1,6 @@
+{
+ "title": "Attempt to create a user with email already in use returns 500 Server Error",
+ "body": "Upon attempting to create an user with an email address alreay in use in the system, the server returns 500 Server Error.\n\nI think this should be 409 :)\n",
+ "url": "https://github.com/enviroCar/enviroCar-server/issues/52",
+ "number": 52
+}

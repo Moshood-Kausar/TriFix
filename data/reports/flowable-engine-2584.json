@@ -1,0 +1,6 @@
+{
+ "title": "Can not execute 'move' and 'moveToHistoryJob' on BPMN and CMMN job resource",
+ "body": "**Describe the bug**\r\nThe JobResource (REST API) for BPMN and CMMN does not allow to execute the 'move' or 'moveToHistoryJob' action anymore\r\n\r\n**Expected behavior**\r\nDead letter jobs should be movable through the rest api\r\n\r\nPR follows",
+ "url": "https://github.com/flowable/flowable-engine/issues/2584",
+ "number": 2584
+}

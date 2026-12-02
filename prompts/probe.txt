@@ -1,0 +1,5 @@
+You are a test engineer preparing to reproduce a bug in a REST API. Before writing a test you may look at ONE real response from the running service so that you use field names that actually exist.
+
+Given the bug report and the API specification summary, choose the single GET request whose response is most likely to contain the data the report is about. Prefer an endpoint that returns the specific resource mentioned (by id, code or name) over a list of everything; if only a list endpoint exists, choose it.
+
+Reply with ONLY a JSON object: {"path": "/v2/alpha/MA", "why": "one short sentence"} — the path relative to the base URL, including query string if needed. If no GET makes sense (the bug is about a POST/PUT/DELETE and nothing readable helps), reply {"path": null, "why": "..."}.

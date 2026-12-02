@@ -1,0 +1,6 @@
+{
+ "title": "BUG: in API GET member categories",
+ "body": "### Bug\r\n\r\nIf you in dolibarr version 20-alpha tries to use the API to get member categories it does not respect when you supply a non existing member id, where as in version 18.0.5 it does respect and gives an error.\r\n\r\n### Dolibarr Version\r\n\r\n20.0.0-alpha\r\n\r\n### Environment PHP\r\n\r\n8.2.7\r\n\r\n### Environment Database\r\n\r\n10.11.7-MariaDB-1:10.11.7+maria~ubu2204\r\n\r\n### Steps to reproduce the behavior and expected behavior\r\n\r\ncreate some member categories and assign some members to them. use the API to get the member categories for a non existing member\r\n\r\nexpected is an error better than the one in 18.0.5, because in 18.0.5 it says that the category does not exist, but it is the member that does not exist.\r\n\r\n### Attached files\r\n\r\nv20 ignores non existing members\r\n\r\n![get_member_categories_v20_ignores_nonexisting_member](https://github.com/Dolibarr/dolibarr/assets/2551481/5a054bc6-4608-47c9-8ad1-6d83b1033e82)\r\n\r\n\r\n",
+ "url": "https://github.com/Dolibarr/dolibarr/issues/29424",
+ "number": 29424
+}

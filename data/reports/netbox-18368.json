@@ -1,0 +1,6 @@
+{
+ "title": "Tags on MAC addresses can be created/accessed with the web UI but not the API",
+ "body": "### Deployment Type\n\nSelf-hosted\n\n### Triage priority\n\nN/A\n\n### NetBox Version\n\nv4.2.1\n\n### Python Version\n\n3.11\n\n### Steps to Reproduce\n\nExamine the API data for mac addresses:\r\n\r\n![image](https://github.com/user-attachments/assets/66118a17-add8-46dc-8df1-8503b793e6c3)\r\n\r\n![image](https://github.com/user-attachments/assets/9f1d45f7-15e3-4f8b-8a7a-9a0c831e1502)\r\n\n\n### Expected Behavior\n\nTags can be created and retrieved with the API\n\n### Observed Behavior\n\nTags cannot be created and retrieved with the API",
+ "url": "https://github.com/netbox-community/netbox/issues/18368",
+ "number": 18368
+}

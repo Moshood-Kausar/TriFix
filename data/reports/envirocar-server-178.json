@@ -1,0 +1,6 @@
+{
+ "title": "Schema resource redirect loop",
+ "body": "Every schema of the [schema resource](https://envirocar.org/api/stable/schema) will lead to a redirect loop due to the [content negotiation filter](https://github.com/enviroCar/enviroCar-server/blob/master/rest/src/main/java/org/envirocar/server/rest/URIContentNegotiationFilter.java). The `.json` part is stripped of by the filter and the [resource](https://github.com/enviroCar/enviroCar-server/blob/master/rest/src/main/java/org/envirocar/server/rest/resources/JSONSchemaResource.java#L85) will return a redirect if it is not present.\n\nLetting the [resource](https://github.com/enviroCar/enviroCar-server/blob/master/rest/src/main/java/org/envirocar/server/rest/resources/JSONSchemaResource.java#L85) just append `.json` at the end of the schema and look it up should solve the problem\n",
+ "url": "https://github.com/enviroCar/enviroCar-server/issues/178",
+ "number": 178
+}

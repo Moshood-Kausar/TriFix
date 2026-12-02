@@ -1,0 +1,175 @@
+[
+ {
+  "id": "restcountries-116-present",
+  "project": "restcountries",
+  "issue": 116,
+  "state": "present",
+  "base_url": "http://localhost:8080/restcountries/rest"
+ },
+ {
+  "id": "restcountries-116-fixed",
+  "project": "restcountries",
+  "issue": 116,
+  "state": "fixed",
+  "base_url": "http://localhost:8080/restcountries/rest"
+ },
+ {
+  "id": "restcountries-199-partial",
+  "project": "restcountries",
+  "issue": 199,
+  "state": "partial",
+  "repo": "partials/restcountries-199",
+  "sha": "5a523890c1637d5462bd6f0347c196869696cdc3",
+  "buggy_sha": "aadbd07bb912f7c6244f0dd68afa39b08e52fb0a",
+  "omitted": "src/main/resources/countriesV2.json",
+  "applied_files": [
+   "src/main/resources/countriesV1.json"
+  ],
+  "not_applied": [
+   "src/main/resources/countriesV2.json"
+  ],
+  "from_commits": [
+   "b8f941044a"
+  ],
+  "skipped_commits": [],
+  "message": "Update MKD names"
+ },
+ {
+  "id": "podman-15720-partial",
+  "project": "podman",
+  "issue": 15720,
+  "state": "partial",
+  "repo": "partials/podman-15720",
+  "sha": "ba6f0d0b5ce122c4ab67446f76440a911cbb8d4e",
+  "buggy_sha": "94864cbce6e758552c853999951681bfdef93b18",
+  "omitted": "pkg/api/handlers/compat/system.go",
+  "applied_files": [
+   "pkg/domain/infra/abi/system.go"
+  ],
+  "not_applied": [
+   "pkg/api/handlers/compat/system.go",
+   "test/apiv2/45-system.at",
+   "test/system/320-system-df.bats"
+  ],
+  "from_commits": [
+   "07a8eb8295"
+  ],
+  "skipped_commits": [],
+  "message": "Ensure that the DF endpoint updated volume refcount"
+ },
+ {
+  "id": "podman-17524-partial",
+  "project": "podman",
+  "issue": 17524,
+  "state": "partial",
+  "repo": "partials/podman-17524",
+  "sha": "63b43862e9f6004588fd1a12676c3d62352541a7",
+  "buggy_sha": "c8eb15114b2456ae508c87de47fd4d8bc82bc4fc",
+  "omitted": "pkg/api/handlers/compat/containers_top.go",
+  "applied_files": [
+   "pkg/api/handlers/libpod/pods.go",
+   "pkg/api/handlers/utils/containers.go"
+  ],
+  "not_applied": [
+   "pkg/api/handlers/compat/containers_top.go",
+   "test/apiv2/20-containers.at"
+  ],
+  "from_commits": [
+   "1fa4e45a95"
+  ],
+  "skipped_commits": [
+   "c5e704c820"
+  ],
+  "message": "Return title fields as a list"
+ },
+ {
+  "id": "dolibarr-29421-partial",
+  "project": "dolibarr",
+  "issue": 29421,
+  "state": "partial",
+  "repo": "partials/dolibarr-29421",
+  "sha": "591942c90d46637575a2bcaebc11dd3701f96f4a",
+  "buggy_sha": "c0326128cb6e4ed0678ef328ac8ebe351466e93b",
+  "omitted": "htdocs/adherents/class/api_members.class.php",
+  "applied_files": [
+   "htdocs/adherents/class/adherent_type.class.php"
+  ],
+  "not_applied": [
+   "htdocs/adherents/class/api_members.class.php"
+  ],
+  "from_commits": [
+   "e29691a320"
+  ],
+  "skipped_commits": [
+   "eb1c044419"
+  ],
+  "message": "FIX: API GET /members/types/{id} says it deletes member type #29421"
+ },
+ {
+  "id": "dolibarr-29424-partial",
+  "project": "dolibarr",
+  "issue": 29424,
+  "state": "partial",
+  "repo": "partials/dolibarr-29424",
+  "sha": "e0696ed3d61e72c6cbf793b225408f424149e6f4",
+  "buggy_sha": "c96b9097273fda895dd2df3f7a85676affc11721",
+  "omitted": "htdocs/adherents/class/api_members.class.php",
+  "applied_files": [
+   "htdocs/categories/class/categorie.class.php"
+  ],
+  "not_applied": [
+   "htdocs/adherents/class/api_members.class.php"
+  ],
+  "from_commits": [
+   "be72bfa664"
+  ],
+  "skipped_commits": [],
+  "message": "FIX #29424 API GET member categories (#31881)"
+ },
+ {
+  "id": "dolibarr-32072-partial",
+  "project": "dolibarr",
+  "issue": 32072,
+  "state": "partial",
+  "repo": "partials/dolibarr-32072",
+  "sha": "aaf5b5e862b4d81b90df08c85114bc3ded18ecd4",
+  "buggy_sha": "2b264ae5d07bb27ea407ec3390ddba7096693c76",
+  "omitted": "htdocs/expedition/class/expedition.class.php",
+  "applied_files": [
+   "htdocs/expedition/class/api_shipments.class.php"
+  ],
+  "not_applied": [
+   "htdocs/expedition/class/expedition.class.php"
+  ],
+  "from_commits": [
+   "a59921613e"
+  ],
+  "skipped_commits": [
+   "614d391968"
+  ],
+  "message": "FIX #32072 PUT API call does not handle extra fields in shipment module"
+ },
+ {
+  "id": "dolibarr-33689-partial",
+  "project": "dolibarr",
+  "issue": 33689,
+  "state": "partial",
+  "repo": "partials/dolibarr-33689",
+  "sha": "a69271d989489c62fcd2392cb600ece9fa8e8b3f",
+  "buggy_sha": "73eb4e606a4335215d732ec03bd84cce62b87fbd",
+  "omitted": [
+   "htdocs/fourn/class/api_supplier_invoices.class.php",
+   "htdocs/fourn/class/api_supplier_orders.class.php",
+   "htdocs/webhook/class/api_webhook.class.php"
+  ],
+  "applied_files": [
+   "htdocs/compta/facture/class/api_invoices.class.php"
+  ],
+  "from_commits": [
+   "a69271d989"
+  ],
+  "real_commit": true,
+  "message": "Fix #33689 - missing rename",
+  "note": "real intermediate developer commit (child of the buggy commit), not built by make_partial"
+ }
+]

@@ -1,0 +1,6 @@
+{
+ "title": "Catch MessageStreamsExistException from ConsumerConnector.createMessageStreams",
+ "body": "When ConsumersResource.readTopic is invoked, it calls createMessageStreams if there isn't already a stream. However, if the consumer has already invoked the method for a different topic, it will throw a MessageStreamsExistException. Currently this isn't being caught, so it'll be turned into a 500. We should catch it and turn it into a more useful error code.\n\nThis will also require updating the docs since it'll introduce a new error code.\n",
+ "url": "https://github.com/confluentinc/kafka-rest/issues/37",
+ "number": 37
+}

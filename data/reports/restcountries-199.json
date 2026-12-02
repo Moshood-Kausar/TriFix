@@ -1,0 +1,6 @@
+{
+ "title": "Wrong Country Name",
+ "body": "Hello. \r\nCountry with code:\r\n\"alpha2Code\": \"MK\",\r\n\"alpha3Code\": \"MKD\" \r\nHas wrong name. \r\nThe official name according the UN.org is the Republic of North Macedonia (short form: North Macedonia)\r\nhttps://www.un.org/en/member-states/#gotoN\r\n",
+ "url": "https://github.com/apilayer/restcountries/issues/199",
+ "number": 199
+}

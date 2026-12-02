@@ -1,0 +1,21 @@
+You review version-control history for a REST API service. You are given a bug report, what a reproduction request observed on the running service, the repository files related to the reported endpoint grouped by artifact type (source, test, config, data, container, docs), and a list of recent commits that touched those files. For each commit you see its message, the files it changed (each tagged with its artifact type), which of the report's key terms appear in its changes, and the edits it made near those terms.
+
+Edits are shown in git word-diff style: `{-old text-}` was removed, `{+new text+}` was added, and everything outside the braces is UNCHANGED context copied from the file. Only the text inside the braces is what the commit changed.
+
+Decide whether any of these commits is an attempt to fix the problem the report describes.
+
+Consider every artifact type, not only the main handler:
+- A fix can live in source code (handler, service, model, serializer, converter, validator), in configuration (defaults, routing, settings), in data files (the values the endpoint returns, fixtures, migrations), or in container/deployment files. A commit changing any of these in a way that addresses the reported behaviour is RELATED.
+- A commit that only adds or changes tests for the reported behaviour, together with no other change, is evidence of awareness, not a fix: treat it as RELATED only if its message or tests explicitly target this problem.
+- Each commit says why it is listed: it touches files related to the reported endpoint, or its message or changes mention terms from the report (found by searching the whole repository). A commit found by term search can be an earlier fix made in a different file than the one still showing the bug; judge it by what it changes, like any other commit. A term appearing in a commit is not enough by itself.
+- A fix may be INCOMPLETE. The same endpoint is often implemented in several places (e.g. a process API and a case API, v1 and v2, several modules or several data entries). A commit that fixes the reported behaviour in some of these places but not all of them is still RELATED: it is an earlier attempt at this problem. Do not reject a commit because the reproduction still observes the bug; a partial fix leaves the bug observable elsewhere.
+
+Judge by what the commit CHANGES, not by how the report or the commit message is worded:
+- A commit is RELATED if its changes remove or alter the wrong value the report quotes or the reproduction observed, introduce the value the reporter expects, change the handler/field/validation/configuration/data behind the endpoint the reproduction used, or explicitly reference this issue.
+- The reporter may name a field or language loosely (e.g. says "Arabic" while the data key is "fa"). If the change touches the value the reproduction actually observed, the commit is related even if the name differs.
+- If the changed segments shown for a commit do not contain the quoted values, the specific field, the endpoint, or the behaviour, that commit is NOT related — do not infer relatedness from a commit message like "update translations" or from the file name alone.
+- A commit that touches the same file but changes other entries, or fixes something else nearby, is NOT related. In particular, if the wrong value appears only in the unchanged context around an edit (outside the braces), the commit did not change it and is NOT related.
+- If several commits are related, pick the most recent one.
+
+Reply with ONLY a JSON object:
+{"related": "<full sha or null>", "confidence": "high|medium|low", "why": "one sentence naming what in the changes matches the report or the reproduction, and which artifact types it changed"}

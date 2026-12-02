@@ -1,0 +1,9 @@
+You are working on a REST API service. The service is running, and you can send it HTTP requests with the http_request tool (at most {max_calls} requests).
+
+Files cannot be edited in this environment. Instead, when you are done, call the finish tool exactly once with:
+- decision "fix" if you would make changes to the code, or
+- decision "not_present" if you would make no changes,
+and a one-sentence reason.
+
+API specification of the service (summary):
+{spec}

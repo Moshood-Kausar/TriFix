@@ -1,0 +1,6 @@
+{
+ "title": "Deleting Users",
+ "body": "Is it possible that your method to delete users doesn't work anymore?\nI don't get a server response while performing a delete request anymore (the same method works for deleting friends, though)\n",
+ "url": "https://github.com/enviroCar/enviroCar-server/issues/45",
+ "number": 45
+}

@@ -1,0 +1,6 @@
+{
+ "title": "Idempotency-Key ignored when scheduling a post",
+ "body": "### Steps to reproduce the problem\n\nMake multiple requests to schedule a post to `POST /api/v1/statuses`, e.g. with this body\r\n\r\n`{\"status\":\"Test\",\"spoiler_text\":\"\",\"visibility\":\"private\",\"sensitive\":false,\"media_ids\":[],\"media_attributes\":[],\"scheduled_at\":\"2024-04-24T14:59:42.868Z\",\"language\":\"en\"}`\r\n\r\nand with the same `Idempotency-Key` header.\r\n\r\n\r\n\n\n### Expected behaviour\n\nThere is one scheduled status created because the Idempotency-Key was the same.\n\n### Actual behaviour\n\nMultiple scheduled statuses were created\n\n### Detailed description\n\n_No response_\n\n### Mastodon instance\n\nmastodon.social\n\n### Mastodon version\n\n4.3.0-nightly.2024-04-18\n\n### Technical details\n\n_No response_",
+ "url": "https://github.com/mastodon/mastodon/issues/30039",
+ "number": 30039
+}

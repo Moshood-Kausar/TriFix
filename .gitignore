@@ -1,0 +1,10 @@
+Defects4REST/
+partials/
+work/
+logs/
+.env
+__pycache__/
+*.pyc
+tools/drop_incomplete.py
+tools/make_partial.py
+tools/select_defects.py

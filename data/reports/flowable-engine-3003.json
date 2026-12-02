@@ -1,0 +1,6 @@
+{
+ "title": "Wrong mediaType reported by REST API for forms",
+ "body": "**Describe the bug**\r\nThe `app-repository/deployments/{id}/resources` REST API returns `mediaType` as `text/xml` for `.form` files.\r\n\r\n**Expected behavior**\r\nReturn `application/json`, which is the correct media type for forms.\r\n\r\n**Additional context**\r\nFound in v6.6.0 and further verified in master branch of source [DefaultContentTypeResolver](https://github.com/flowable/flowable-engine/blob/master/modules/flowable-common-rest/src/main/java/org/flowable/common/rest/resolver/DefaultContentTypeResolver.java)\r\n\r\nAdditionally found that `.app` files content type is not included in the common class but in [AppDeploymentResourceResource](https://github.com/flowable/flowable-engine/blob/master/modules/flowable-app-engine-rest/src/main/java/org/flowable/app/rest/service/api/repository/AppDeploymentResourceResource.java) so that should probably be centralised too.",
+ "url": "https://github.com/flowable/flowable-engine/issues/3003",
+ "number": 3003
+}

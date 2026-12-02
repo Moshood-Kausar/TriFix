@@ -1,0 +1,6 @@
+{
+ "title": "BUG: API GET /members/types/{id} says it deletes member type",
+ "body": "### Bug\n\nBUG: API GET /members/types/{id} says it deletes member type\r\n\r\n{\r\n  \"success\": {\r\n    \"code\": 200,\r\n    \"message\": \"Member type deleted\"\r\n  }\r\n}\r\n\r\nbut GET should never do that, only DELETE\n\n### Dolibarr Version\n\n20.0.0-alpha\n\n### Environment PHP\n\n 8.2.7\n\n### Environment Database\n\n10.11.7-MariaDB-1:10.11.7+maria~ubu2204\n\n### Steps to reproduce the behavior and expected behavior\n\nenable API module, create API key for user, visit the API explorer, scroll down and find GET /members/types/{id}, fill in a number, any number, even 89327434 and it says\r\n\r\n{\r\n  \"success\": {\r\n    \"code\": 200,\r\n    \"message\": \"Member type deleted\"\r\n  }\r\n}\n\n### Attached files\n\n![get_member_types_says_delete_membeR_types](https://github.com/Dolibarr/dolibarr/assets/2551481/0cb13c2d-7408-4a73-a7a4-4c45c77f9b64)\r\n",
+ "url": "https://github.com/Dolibarr/dolibarr/issues/29421",
+ "number": 29421
+}
