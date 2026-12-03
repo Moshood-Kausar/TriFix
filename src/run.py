@@ -3,7 +3,7 @@ import argparse, json, os, sys, time, traceback
 from collections import defaultdict
 import deploy as dp
 from reproduce import reproduce, rerun, MAX_ATTEMPTS
-ATTEMPTS = MAX_ATTEMPTS  # set from --attempts; recorded in every result row
+ATTEMPTS = MAX_ATTEMPTS
 from inspect_history import inspect, endpoints_from_script
 from decide import decide, explain, score, FIX, LEAVE_ALONE, UNDETERMINED
 from baseline import run_baseline
@@ -38,7 +38,7 @@ def evidence_text(rep):
 def deploy_case(case):
     kw = {"base_url": case.get("base_url")}
     if case["state"] in ("present", "fixed") and case.get("sha"):
-        # explicit commit, e.g. when the benchmark's first patch SHA isn't on any branch of the clone
+        # explicit commit
         return dp.deploy(case["project"], case["issue"], "custom", repo=case.get("repo"), sha=case["sha"], **kw)
     if case["state"] == "present":
         return dp.deploy(case["project"], case["issue"], "buggy", **kw)
@@ -51,7 +51,7 @@ def deploy_case(case):
 
 
 def _fresh(case, why):
-    # Deploy this case's version from scratch (clean service state) and log it
+    # deploy this case's version from scratch
     d = deploy_case(case)
     d["base_url"] = case.get("base_url") or d["url"]
     d["auth"] = case.get("auth") or d.get("auth")
@@ -62,7 +62,7 @@ def _fresh(case, why):
 
 
 def run_case(case, runs, skip_baseline, strip, done):
-    # TriFix (+ nohist, from the same reproduction) and the baseline each get their OWN fresh deployment of the ...
+    # each condition gets its own fresh deployment
     tri_runs = [r for r in range(1, runs + 1) if (case["id"], "trifix", r) not in done]
     base_runs = [] if skip_baseline else [r for r in range(1, runs + 1) if (case["id"], "prompt", r) not in done]
     if not tri_runs and not base_runs:
@@ -118,7 +118,7 @@ def _run_trifix(case, tri_runs, strip, d):
 
 
 def validity_pass(project, issue, cases_for_bug, base_url, done_validity):
-    # Rerun every generated script for this bug on buggy and on patched
+    # rerun every generated script on the buggy and patched versions
     rows = [r for r in load_jsonl(RESULTS) if r.get("condition") == "trifix"
             and r["project"] == project and r["issue"] == issue and os.path.exists(r.get("script", ""))]
     todo = [r for r in rows if (r["case"], r["run"]) not in done_validity]
@@ -127,7 +127,7 @@ def validity_pass(project, issue, cases_for_bug, base_url, done_validity):
     out = {}
     for state, case_state in (("buggy", "present"), ("patched", "fixed")):
         case = next((c for c in cases_for_bug if c["state"] == case_state), None)
-        if case:  # same commit (incl. any explicit "sha") as the run itself
+        if case:
             d = deploy_case(case)
         else:
             d = dp.deploy(project, issue, state, base_url=base_url)
@@ -147,7 +147,7 @@ def validity_pass(project, issue, cases_for_bug, base_url, done_validity):
 
 def summary():
     rows = load_jsonl(RESULTS)
-    acc =defaultdict(lambda: defaultdict(list))
+    acc = defaultdict(lambda: defaultdict(list))
     undet = defaultdict(list)
     for r in rows:
         acc[r["condition"]][r["state"]].append(1 if r["correct"] else 0)
@@ -165,7 +165,7 @@ def summary():
         print(f"{cond:10s} " + " ".join(cells) + f"  {100 * sum(u) / len(u):6.1f}% {len(rows_for(rows, cond)):3d}")
     paired_summary(rows)
     binary_and_matched_summary(rows)
-    # validity is defined for requests written on present and fixed versions only (not partial ones)
+    # validity uses present and fixed versions only
     val = [x for x in load_jsonl(VALIDITY) if not x["case"].endswith("-partial")]
     if val:
         v = sum(1 for x in val if x["valid"])
@@ -175,7 +175,7 @@ def summary():
 
 
 def paired_summary(rows):
-    # Per-state accuracy rewards a condition that always answers the same way (always 'leave alone' scores well on ...
+    # both versions right, and 'absent' answers on present versions
     print(f"\n{'condition':10s} {'both right':>16s} {'absent@present':>16s}   partial answers")
     for cond in ("prompt", "nohist", "trifix"):
         cr = rows_for(rows, cond)
@@ -203,7 +203,7 @@ def _pct(v):
 
 
 def binary_and_matched_summary(rows):
-    # Reviewer requests: (1) binary accuracy (change code vs leave it) next to the three-way one, so TriFix is not ...
+    # binary accuracy and the matched subset
     from decide import score_binary
     states = ["present", "fixed", "partial"]
     print("\nbinary accuracy (change code vs leave it; 'fix' on a partly fixed bug counts as right)")
@@ -276,17 +276,17 @@ if __name__ == "__main__":
     for c in cases:
         by_bug[(c["project"], c["issue"])].append(c)
     for (project, issue), group in by_bug.items():
-        log(f"=== {project}#{issue}: {[c['state'] for c in group]} ===")
+        log(f"{project}#{issue}: {', '.join(c['state'] for c in group)}")
         for case in group:
             try:
                 run_case(case, a.runs, a.skip_baseline, a.strip_issue_number, done)
             except Exception:
-                log(f"!! {case['id']} failed:\n{traceback.format_exc()}")
+                log(f"{case['id']} failed:\n{traceback.format_exc()}")
         if not a.skip_validity:
             try:
                 validity_pass(project, issue, group, group[0].get("base_url"), done_validity)
             except Exception:
-                log(f"!! validity for {project}#{issue} failed:\n{traceback.format_exc()}")
+                log(f"validity for {project}#{issue} failed:\n{traceback.format_exc()}")
         try:
             dp.stop(project)
         except Exception:

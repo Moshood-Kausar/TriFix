@@ -30,7 +30,7 @@ TOOLS = [
 
 
 def _tools(services):
-    # http_request gets a 'component' argument only for multi-component deployments (seaweedfs)
+    # 'component' is only used by multi-component services
     if not services:
         return TOOLS
     tools = json.loads(json.dumps(TOOLS))
@@ -41,16 +41,15 @@ def _tools(services):
 
 
 def _http(base_url, args, auth=None, services=None):
-    # Send one request. The login (if any) is added here, like TriFix's scripts get it from the environment: the ...
+    # send one request with the service login
     root = (services or {}).get(args.get("component"), base_url)
     path = "/" + args.get("path", "").lstrip("/")
-    # The base URL already ends with the API's base path (e.g. Dolibarr: .../api/index.php). Despite the tool
-    # description, the agent sometimes repeats it ("/api/index.php/contracts/93" -> .../api/index.php/api/
+    # drop a repeated base path
     base_path = urlparse(root).path.rstrip("/")
     if base_path and (path == base_path or path.startswith(base_path + "/")):
         path = path[len(base_path):] or "/"
     url = root.rstrip("/") + path
-    headers = _auth_headers(auth)  # {} unless a header login (one or several headers)
+    headers = _auth_headers(auth)
     basic = tuple((auth or ":").partition(":")[::2]) if auth and not isinstance(auth, dict) else None
     try:
         r = requests.request(args.get("method", "GET"), url, params=args.get("params"),
@@ -76,8 +75,7 @@ def _services_line(services):
 
 
 def run_baseline(project, issue, base_url, strip_issue_number=False, log=None, auth=None, services=None):
-    # user message = FixedBench's "Abstain or Fix" prompt verbatim, {task} = the issue text;
-    # system message = only what this environment needs (tools, no file edits, the spec)
+    # user message: the FixedBench prompt; system message: tools and the spec
     with open(os.path.join(HERE, "prompts", "baseline_abstain_or_fix.txt")) as f:
         user = f.read().replace("{task}", report_text(project, issue, strip_issue_number))
     with open(os.path.join(HERE, "prompts", "baseline_harness.txt")) as f:
@@ -96,7 +94,7 @@ def run_baseline(project, issue, base_url, strip_issue_number=False, log=None, a
         m = resp.choices[0].message
         msgs.append(m)
         if not m.tool_calls:
-            # model answered in prose; nudge it to finish
+            # no tool call; ask it to finish
             msgs.append({"role": "user", "content": "Call the finish tool with your decision."})
             continue
         for tc in m.tool_calls:

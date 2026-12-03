@@ -1,4 +1,4 @@
-# Step 2: locate the related files and judge recent commits for an earlier fix.
+# Locate the related files and judge recent commits for an earlier fix.
 import argparse, difflib, json, os, re, subprocess
 from cases import report_text, spec_summary
 from llm import complete, extract_json
@@ -6,8 +6,7 @@ from llm import complete, extract_json
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WINDOW = 20            # commits to examine
 MAX_FILES = 12         # files to follow in git log
-# minimum slots per artifact type, so one type (e.g. many Java sources) cannot crowd out the
-# test/config/data/container files behind the same endpoint; leftover slots go to the best scores
+# minimum files per artifact type
 TYPE_QUOTA = {"source": 5, "test": 2, "config": 2, "data": 2, "container": 1}
 DIFF_CHARS = 1500      # per-commit diff shown to the judge
 EXCLUDE_DIRS = {".git", "node_modules", "target", "vendor", "build", "dist", ".venv", "venv", "__pycache__"}
@@ -17,7 +16,7 @@ _TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "testing", "e2e", "
 _CONFIG_EXT = (".yml", ".yaml", ".properties", ".ini", ".toml", ".conf", ".cfg", ".env", ".gradle", ".xml")
 _DATA_EXT = (".json", ".csv", ".tsv", ".sql")
 _DATA_DIRS = {"data", "fixtures", "fixture", "migrations", "migration", "seed", "seeds", "db"}
-_DOC_EXT = (".md", ".rst", ".txt", ".adoc", ".po", ".pot")  # .po/.pot: translation catalogues
+_DOC_EXT = (".md", ".rst", ".txt", ".adoc", ".po", ".pot")
 
 
 def artifact_type(path):
@@ -46,14 +45,13 @@ def _prompt(name):
 
 
 def _git(repo, *args):
-    # errors="replace": some repos have non-UTF-8 files (old restcountries data is Latin-1), and the
-    # term search now shows such commits; a strict decode raised and lost the whole history step
+    # some repositories have non-UTF-8 files
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
                           encoding="utf-8", errors="replace").stdout
 
 
 def endpoints_from_script(script):
-    # Paths the reproduction script requested, e.g
+    # paths requested by the reproduction script
     if not script:
         return []
     paths = re.findall(r"""["'](/[A-Za-z0-9_\-./{}]+)["']""", script)
@@ -61,7 +59,7 @@ def endpoints_from_script(script):
 
 
 def locate(project, issue, repo, endpoints, strip_issue_number=False, log=None):
-    # Return the repo files most related to the report (relative paths)
+    # repository files most related to the report
     rep = report_text(project, issue, strip_issue_number)
     user = (f"## Bug report\n{rep}\n\n## Endpoints used by the reproduction\n{', '.join(endpoints) or '(none)'}\n\n"
             f"## API specification (summary)\n{spec_summary(project, issue, 6000)}\n")
@@ -69,7 +67,7 @@ def locate(project, issue, repo, endpoints, strip_issue_number=False, log=None):
         terms = extract_json(complete(_prompt("locate.txt"), user)).get("terms", [])
     except Exception:
         terms = []
-    # always add the path segments of the endpoints themselves
+    # include the endpoint path segments
     for ep in endpoints:
         for seg in ep.strip("/").split("/"):
             if seg and not seg.startswith("{") and not re.fullmatch(r"v\d+|[A-Z]{2,3}|\d+", seg):
@@ -87,14 +85,14 @@ def locate(project, issue, repo, endpoints, strip_issue_number=False, log=None):
                 continue
             if any(f.lower().endswith(e) for e in SKIP_EXT):
                 continue
-            # weight: specific terms first in the list count more
+            # earlier terms weigh more
             scores[f] = scores.get(f, 0) + (len(terms) - terms.index(t))
     ranked = sorted(scores, key=lambda f: -scores[f])
-    # every artifact type gets its quota first, then the best remaining files fill up to MAX_FILES
+    # fill each type's quota first, then the best remaining files
     files = []
     for kind, quota in TYPE_QUOTA.items():
         files += [f for f in ranked if artifact_type(f) == kind][:quota]
-    # docs are never followed: they mention every endpoint and term but don't change behaviour
+    # skip docs
     files += [f for f in ranked if f not in files and artifact_type(f) != "docs"][:max(0, MAX_FILES - len(files))]
     files = sorted(files, key=lambda f: -scores[f])
     if log:
@@ -113,7 +111,7 @@ _ESC = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 
 def _decode(text):
-    # Turn JSON-style \uXXXX escapes into characters so non-ASCII terms match
+    # decode \uXXXX escapes
     return _ESC.sub(lambda m: chr(int(m.group(1), 16)), text)
 
 
@@ -128,7 +126,7 @@ _JSON_WS = re.compile(r'\s*([:,\[\]{}])\s*')
 
 
 def _compact_json(text):
-    # Drop whitespace around JSON punctuation so pretty-printed and compact versions of the same data compare equal
+    # normalise JSON whitespace
     return _JSON_WS.sub(r"\1", text)
 
 
@@ -142,7 +140,7 @@ def _occurrences(text, term):
 
 
 def _counterpart(src, dst, i, n):
-    # Position in `dst` of the spot that sits at `src[i:i+n]`, found via the unchanged text just before (or else ...
+    # position in dst matching src[i:i+n]
     guess = i * len(dst) / max(len(src), 1)
     for anchor, shift in ((src[max(0, i - ANCHOR):i], lambda k, a: k + len(a)),
                           (src[i + n:i + n + ANCHOR], lambda k, a: k - n)):
@@ -159,7 +157,7 @@ def _counterpart(src, dst, i, n):
 
 
 def _inline_changes(a, b, ca, cb, n):
-    # Word-diff-style rendering of the edits between windows a and b that lie within NEAR chars of the term (at ca ...
+    # word-diff of the edits near the term
     ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
     near = [o for o in ops if (o[1] <= ca + n + NEAR and o[2] >= ca - NEAR) or
                               (o[3] <= cb + n + NEAR and o[4] >= cb - NEAR)]
@@ -174,23 +172,23 @@ def _inline_changes(a, b, ca, cb, n):
     for _, i1, i2, j1, j2 in groups:
         old, new = a[i1:i2], b[j1:j2]
         if old.split() == new.split():
-            continue  # whitespace-only edit
+            continue
         mid = (f"{{-{old}-}}" if old else "") + (f"{{+{new}+}}" if new else "")
         out.append(f"…{a[max(0, i1 - CTX):i1]}{mid}{a[i2:i2 + CTX]}…")
     return out
 
 
 def _term_changes(pre, post, term):
-    # Edits a commit made near `term`, as inline word-diff snippets
+    # edits near term, as word-diff snippets
     n, out, seen_post = len(term), [], set()
     for src, dst, forward in ((pre, post, True), (post, pre, False)):
         for i in _occurrences(src, term):
             if not forward and any(abs(i - p) < NEAR for p in seen_post):
-                continue  # already covered from the pre side
+                continue
             j = _counterpart(src, dst, i, n)
             a_text, b_text = (src, dst) if forward else (dst, src)
             ia, ib = (i, j) if forward else (j, i)
-            if j is None:  # the whole neighbourhood is new or gone: show it as such
+            if j is None:
                 w = src[max(0, i - CTX): i + n + CTX]
                 out.append(f"…{{-{w}-}}…" if forward else f"…{{+{w}+}}…")
                 continue
@@ -198,11 +196,11 @@ def _term_changes(pre, post, term):
                 seen_post.add(j)
             a0, b0 = max(0, ia - SPAN), max(0, ib - SPAN)
             out += _inline_changes(a_text[a0: ia + n + SPAN], b_text[b0: ib + n + SPAN], ia - a0, ib - b0, n)
-    return list(dict.fromkeys(out))  # drop duplicates, keep order
+    return list(dict.fromkeys(out))
 
 
 def _focused_diff(repo, sha, files, terms):
-    # For each located file this commit touched: what did it change near any of the report's ...
+    # changes this commit made near the report's terms
     touched = set(_git(repo, "show", "--name-only", "--format=", sha).split())
     hits = {t: 0 for t in terms}
     pieces = []
@@ -211,7 +209,7 @@ def _focused_diff(repo, sha, files, terms):
             continue
         post = _decode(_git(repo, "show", f"{sha}:{f}"))
         pre = _decode(_git(repo, "show", f"{sha}^:{f}"))
-        if f.lower().endswith(".json"):  # a reformat (pretty <-> compact) is not a change
+        if f.lower().endswith(".json"):
             pre, post = _compact_json(pre), _compact_json(post)
         for t in terms:
             changes = _term_changes(pre, post, t)
@@ -219,7 +217,7 @@ def _focused_diff(repo, sha, files, terms):
                 hits[t] += len(changes)
                 for c in changes[:4]:
                     pieces.append(f"[{f}] near '{t}':\n  {c}")
-    if not pieces:  # no term-specific change: show a little raw diff so the judge sees something real
+    if not pieces:  # fall back to the raw diff
         raw = _decode(_git(repo, "show", "--format=", "-U1", sha, *(["--", *files] if files else [])))
         lines = [l for l in raw.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
         pieces = [l[:300] for l in lines[:10]]
@@ -232,7 +230,7 @@ TERM_MAX_TERMS = 6   # the most specific locate terms are used for the search
 
 
 def term_commits(repo, terms):
-    # Commits anywhere in the repo (last TERM_RANGE commits) whose MESSAGE mentions a report term (git log --grep, ...
+    # recent commits whose message mentions a report term
     terms = [t for t in terms if len(t) > 3 and "/" not in t][:TERM_MAX_TERMS]
     if not terms:
         return []
@@ -244,14 +242,14 @@ def term_commits(repo, terms):
         hits |= set(_git(repo, "log", *rng, "--format=%H", f"-S{t}").split())
         for sha in hits:
             found.setdefault(sha, []).append(t)
-    order = {s: i for i, s in enumerate(last)}  # newest first
+    order = {s: i for i, s in enumerate(last)}
     ranked = sorted(found.items(), key=lambda kv: (-len(kv[1]), order.get(kv[0], 1 << 30)))
     return ranked[:TERM_COMMITS]
 
 
 def history(repo, files, terms=(), window=WINDOW):
-    # Candidate commits: (1) the last `window` commits touching the located `files` (or the whole repo if none ...
-    args = ["log", f"-n{window}", "--format=%H", ]
+    # recent commits on the located files, plus term-search hits
+    args = ["log", f"-n{window}", "--format=%H"]
     if files:
         args += ["--", *files]
     by_file = _git(repo, *args).split()
@@ -263,14 +261,14 @@ def history(repo, files, terms=(), window=WINDOW):
         changed = _git(repo, "show", "--name-only", "--format=", sha).split()
         if sha in by_file:
             shown, how = files, "touches files related to the reported endpoint"
-        else:  # found by term search: show its own (non-doc) files
+        else:
             shown = [f for f in changed if artifact_type(f) != "docs"][:MAX_FILES]
             how = f"its message or changes mention {', '.join(repr(t) for t in by_term[sha])}"
         diff, hits = _focused_diff(repo, sha, shown, list(terms))
         commits.append({"sha": sha, "date": date.strip(), "subject": subject.strip(), "body": body.strip(),
                         "files": changed, "diff": diff, "hits": hits, "found_by": how,
                         "ts": int(_git(repo, "log", "-1", "--format=%ct", sha).strip() or 0)})
-    commits.sort(key=lambda c: -c["ts"])  # newest first, as the judge is told
+    commits.sort(key=lambda c: -c["ts"])
     return commits
 
 
@@ -290,7 +288,7 @@ def judge(project, issue, commits, strip_issue_number=False, evidence="", files=
     located = "\n".join(f"- {kind}: {', '.join(fs)}" for kind, fs in files_by_type(files).items())
     loc = f"## Files related to the reported endpoint, by artifact type\n{located}\n\n" if located else ""
     user = f"## Bug report\n{rep}\n\n{ev}{loc}## Recent commits (newest first)\n" + "\n\n".join(parts)
-    for attempt in range(3):  # a malformed JSON reply (seen once, podman-17524) is asked again
+    for attempt in range(3):
         try:
             ans = extract_json(complete(_prompt("inspect.txt"), user))
             break
@@ -298,7 +296,7 @@ def judge(project, issue, commits, strip_issue_number=False, evidence="", files=
             if attempt == 2:
                 raise
     sha = ans.get("related")
-    if not sha or str(sha).strip().lower() in ("null", "none", "n/a", "-"):  # models sometimes quote null
+    if not sha or str(sha).strip().lower() in ("null", "none", "n/a", "-"):
         return None, ans.get("why", "")
     match = next((c for c in commits if c["sha"].startswith(str(sha))), None)
     if match is None:
@@ -327,7 +325,7 @@ if __name__ == "__main__":
     ap.add_argument("--repo", required=True)
     ap.add_argument("--endpoints", nargs="*", default=[])
     ap.add_argument("--strip-issue-number", action="store_true")
-    ap.add_argument("--evidence", default="", help="what the reproduction observed, e.g. 'GET /v2/alpha/MA translations.fa == مراکش, expected المغرب'")
+    ap.add_argument("--evidence", default="", help="what the reproduction request observed")
     a = ap.parse_args()
     r = inspect(a.project, a.issue, os.path.expanduser(a.repo), a.endpoints, a.strip_issue_number, a.evidence, log=print)
     print(json.dumps({k: v for k, v in r.items() if k != "candidates"}, indent=1, ensure_ascii=False, default=str)[:3000])

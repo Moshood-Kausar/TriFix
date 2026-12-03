@@ -1,4 +1,3 @@
-# Step 1: write and run a reproduction script; result FAIL, PASS or NONE.
 import argparse, json, os, subprocess, sys, tempfile
 import requests
 from cases import report_text, spec_summary
@@ -16,7 +15,7 @@ def _prompt(name):
 
 
 def _split_auth(auth):
-    # 'user:password' -> (user, password); None/'' or a header login -> None
+    # 'user:password' -> (user, password)
     if not auth or isinstance(auth, dict):
         return None
     user, _, password = auth.partition(":")
@@ -24,14 +23,14 @@ def _split_auth(auth):
 
 
 def _auth_headers(auth):
-    # A header login -> {header: value, ...}; else {}
+    # header login -> {header: value}
     if not isinstance(auth, dict):
         return {}
     return dict(auth["headers"]) if "headers" in auth else {auth["header"]: auth["value"]}
 
 
 def auth_env(auth):
-    # Environment variables that carry the login to a script (never the prompt)
+    # environment variables that pass the login to a script
     if isinstance(auth, dict):
         h = _auth_headers(auth)
         if len(h) > 1:
@@ -100,7 +99,7 @@ def _run_script(script, base_url, auth=None, services=None):
 
 
 def _probe(base_url, path, auth=None):
-    # Fetch one GET and return a compact, truncated view of the response
+    # one GET, summarised
     url = base_url.rstrip("/") + "/" + path.lstrip("/")
     try:
         r = requests.get(url, timeout=15, auth=_split_auth(auth), headers=_auth_headers(auth))
@@ -111,7 +110,7 @@ def _probe(base_url, path, auth=None):
         j = r.json()
     except ValueError:
         return head + (r.text or "")[:PROBE_CHARS]
-    if isinstance(j, list):  # describe the array in words; don't invent wrapper keys the script might use
+    if isinstance(j, list):
         head += f"The response body is a JSON array of {len(j)} item(s)." + (" First item:\n" if j else "\n")
         view = j[0] if j else None
     else:
@@ -124,13 +123,13 @@ def _probe(base_url, path, auth=None):
 
 def reproduce(project, issue, base_url, strip_issue_number=False, log=None, auth=None, services=None,
               max_attempts=MAX_ATTEMPTS):
-    # Returns dict(outcome, script, attempts, detail, probe, history)
+    # returns outcome, script, attempts, detail, probe, history
     rep = report_text(project, issue, strip_issue_number)
     spec = spec_summary(project, issue)
     base = (f"## Bug report\n{rep}\n\n## API specification (summary)\n{spec}\n"
             + _auth_note(auth) + _services_note(services))
 
-    # phase (a): one probe
+    # probe
     probe_text = ""
     try:
         choice = extract_json(complete(_prompt("probe.txt"), base))
@@ -138,13 +137,13 @@ def reproduce(project, issue, base_url, strip_issue_number=False, log=None, auth
             probe_text = _probe(base_url, choice["path"], auth)
             if log:
                 log(f"  probe {choice['path']}: {probe_text.splitlines()[0]}")
-    except Exception as e:  # probe is best-effort
+    except Exception as e:
         if log:
             log(f"  probe skipped: {e}")
 
     user = base + (f"\n## Sample response from the running service\n```\n{probe_text}\n```\n" if probe_text else "")
 
-    # phase (b): write + run, with error feedback
+    # write and run the script
     history, script, feedback = [], None, None
     for attempt in range(1, max_attempts + 1):
         prompt = user if feedback is None else (
@@ -165,7 +164,7 @@ def reproduce(project, issue, base_url, strip_issue_number=False, log=None, auth
 
 
 def rerun(script, base_url, auth=None, services=None):
-    # Run an already-generated script against another deployment (fail-to-pass check)
+    # rerun a script against another deployment
     return _run_script(script, base_url, auth, services)
 
 
@@ -185,5 +184,5 @@ if __name__ == "__main__":
         raise SystemExit(f"no URL known for {a.project}; pass --url")
     r = reproduce(a.project, a.issue, url, a.strip_issue_number, log=print,
                   auth=a.auth or info["auth"], services=info["services"], max_attempts=a.attempts)
-    print("\n=== script ===\n" + r["script"])
-    print(f"\n=== outcome: {r['outcome']} (after {r['attempts']} attempt(s)) ===\n{r['detail']}")
+    print(r["script"])
+    print(f"\noutcome: {r['outcome']} ({r['attempts']} attempts)\n{r['detail']}")

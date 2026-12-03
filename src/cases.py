@@ -3,10 +3,7 @@ import csv, json, os, re, glob
 import requests
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Defects4REST lives inside trifix/ (fallback: the old ~/projects/Defects4REST); D4R_ROOT overrides.
-D4R_ROOT = os.path.expanduser(os.environ.get("D4R_ROOT") or next(
-    (p for p in (os.path.join(HERE, "Defects4REST"), "~/projects/Defects4REST")
-     if os.path.isdir(os.path.expanduser(p))), os.path.join(HERE, "Defects4REST")))
+D4R_ROOT = os.path.expanduser(os.environ.get("D4R_ROOT") or os.path.join(HERE, "Defects4REST"))
 REPORT_CACHE = os.path.join(HERE, "data", "reports")
 
 
@@ -28,7 +25,7 @@ def meta(project, issue):
 
 
 def report(project, issue):
-    # Issue title and body as the reporter wrote them
+    # issue title and body
     os.makedirs(REPORT_CACHE, exist_ok=True)
     cache = os.path.join(REPORT_CACHE, f"{project.lower()}-{issue}.json")
     if os.path.exists(cache):
@@ -60,8 +57,6 @@ def report_text(project, issue, strip_issue_number=False):
 
 
 def spec_path(project, issue):
-    # folder names keep the repo's capitals (bug_replication/enviroCar-server/enviroCar-server#45): match
-    # them case-insensitively. Only the spec files are read here, never the README.
     root = os.path.join(D4R_ROOT, "bug_replication")
     proj = next((n for n in os.listdir(root) if n.lower() == project.lower()), project.lower())
     sub = os.path.join(root, proj)
@@ -73,7 +68,6 @@ def spec_path(project, issue):
 
 
 def spec_base_path(project, issue):
-    # The base path the spec's paths are relative to: Swagger 2 `basePath`, else the path part of OpenAPI 3 ...
     from urllib.parse import urlparse
     p = spec_path(project, issue)
     if not p:
@@ -96,7 +90,6 @@ def spec_base_path(project, issue):
 
 
 def spec_summary(project, issue, max_chars=14000):
-    # A compact view of the OpenAPI spec: every path+method with its summary and parameter names
     p = spec_path(project, issue)
     if not p:
         return "(no API specification available)"
@@ -106,7 +99,7 @@ def spec_summary(project, issue, max_chars=14000):
         if p.endswith(".json"):
             doc = json.loads(raw)
         else:
-            import yaml  # pip install pyyaml
+            import yaml
             doc = yaml.safe_load(raw)
     except Exception:
         return raw[:max_chars]
@@ -131,7 +124,7 @@ if __name__ == "__main__":
     import sys
     p, i = sys.argv[1], int(sys.argv[2])
     print(json.dumps(meta(p, i), indent=1))
-    print("---- report ----")
+    print("\nreport:")
     print(report_text(p, i))
-    print("---- spec summary (first 40 lines) ----")
+    print("\nspec summary:")
     print("\n".join(spec_summary(p, i).splitlines()[:40]))
