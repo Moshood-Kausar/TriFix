@@ -7,14 +7,61 @@ commit history of the affected code, and applies a fixed rule.
 
 ## Setup
 
-1. Install Docker, and clone Defects4REST into `./Defects4REST`, then `pip install -e Defects4REST`
-   (or point `D4R_ROOT` at an existing checkout).
-2. `pip install -r requirements.txt`
-3. Copy `.env.example` to `.env` and set `OPENAI_API_KEY` (and `GITHUB_TOKEN`, used to fetch issue reports).
-   Optional: `TRIFIX_MODEL` (default `gpt-5.4-mini`) and `TRIFIX_EFFORT` (default `high`).
+**Requirements:** Linux or WSL 2 (Ubuntu), Python 3.10+, Git, and Docker with the Compose plugin.
 
-Run all commands from the repository root. Podman bugs build and start Podman as root, so `sudo` may ask
-for a password.
+**1. Clone the repository**
+
+```
+git clone https://github.com/Moshood-Kausar/TriFix.git
+cd TriFix
+```
+
+**2. Create a virtual environment and install the dependencies**
+
+```
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+**3. Install the Defects4REST benchmark** (deploys the buggy and patched versions of each bug)
+
+```
+git clone https://github.com/ANSWER-OSU/Defects4REST.git
+git -C Defects4REST checkout 265db1165e54b01a0698af0fd28d345169a5449f   # the version we evaluated on
+pip install -e Defects4REST
+```
+
+
+**4. Set your API keys**
+
+```
+cp .env.example .env
+nano .env
+```
+
+Fill in `OPENAI_API_KEY` (required) and `GITHUB_TOKEN` (used to fetch the issue reports). Optionally set
+`TRIFIX_MODEL` (default `gpt-5.4-mini`) and `TRIFIX_EFFORT` (default `high`).
+
+**5. Check that Docker works without sudo**
+
+```
+docker run --rm hello-world
+```
+
+If this fails with a permission error, run `sudo usermod -aG docker $USER`, then log out and back in.
+
+**6. Verify the installation**
+
+```
+python src/decide.py          # prints "decide.py: all checks pass"
+python src/run.py --summary   # prints the result tables from results/
+```
+
+Notes:
+- Run all commands from the repository root, with the virtual environment active.
+- Services are deployed on local ports (8080 for most, 3000 for Mastodon, 8083 for Podman); keep them free.
+- Podman bugs build and start Podman as root, so `sudo` may ask for a password.
 
 ## Usage
 
